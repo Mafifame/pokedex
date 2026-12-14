@@ -40,7 +40,11 @@ const STAT_LABELS = {
  */
 function formatNumber(id) {
   // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatNumber ».
+  // 1. Transformer le nombre en texte.
+  // 2. Ajouter des zéros à gauche jusqu'à avoir 3 caractères.
+  return String(id).padStart(3, '0');
 }
+
 
 /**
  * ★ getFrenchName : le nom français, parmi les noms dans toutes les langues.
@@ -62,6 +66,10 @@ function formatNumber(id) {
  */
 function getFrenchName(names) {
   // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getFrenchName ».
+  // 1. Chercher dans le tableau l'élément dont la langue est "fr".
+  const french = names.find((entry) => entry.language === 'fr');
+  // 2. S'il existe, renvoyer son nom, sinon "".
+  return french ? french.name : '';
 }
 
 /**
@@ -87,6 +95,8 @@ function getFrenchName(names) {
  */
 function getImage(sprites) {
   // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getImage ».
+  // Suivre le chemin : other → "official-artwork" (crochets à cause du tiret) → front_default.
+  return sprites.other['official-artwork'].front_default;
 }
 
 // ---------- ★★ Une fonction par champ, puis l'assemblage ----------
@@ -107,6 +117,12 @@ function getImage(sprites) {
  */
 function formatHeight(decimeters) {
   // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatHeight et formatWeight ».
+  // 1. Convertir en mètres : diviser par 10.
+  const meters = decimeters / 10;
+  // 2. Écrire à la française (virgule) avec toujours un chiffre après la virgule.
+  const text = meters.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  // 3. Ajouter l'unité.
+  return `${text} m`;
 }
 
 /**
@@ -125,6 +141,12 @@ function formatHeight(decimeters) {
  */
 function formatWeight(hectograms) {
   // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatHeight et formatWeight ».
+  // 1. Convertir en kilos : diviser par 10.
+  const kilos = hectograms / 10;
+  // 2. Écrire à la française avec toujours un chiffre après la virgule.
+  const text = kilos.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  // 3. Ajouter l'unité.
+  return `${text} kg`;
 }
 
 /**
@@ -153,6 +175,16 @@ function formatWeight(hectograms) {
  */
 function getDescription(descriptions) {
   // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getDescription ».
+   // 1. Garder seulement les descriptions en français.
+  const frenchDescriptions = descriptions.filter((entry) => entry.language === 'fr');
+  // 2. Prendre la dernière (la plus récente).
+  const last = frenchDescriptions[frenchDescriptions.length - 1];
+  // 3. S'il n'y en a aucune, renvoyer "".
+  if (!last) {
+    return '';
+  }
+  // 4. Remplacer les \n et \f par une seule espace, puis enlever les espaces au début et à la fin.
+  return last.flavor_text.replace(/[\n\f]+/g, ' ').replace(/ {2,}/g, ' ').trim();
 }
 
 /**
@@ -180,6 +212,13 @@ function getDescription(descriptions) {
  */
 function getTypes(rawTypes, typesList) {
   // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getTypes et getAbilities ».
+  // Pour chaque type du Pokémon :
+  return rawTypes.map((rawType) => {
+    // 1. Retrouver ce type dans typesList grâce à son nom anglais.
+    const type = typesList.find((item) => item.name === rawType.type);
+    // 2. Renvoyer la clé anglaise et le libellé français.
+    return { key: rawType.type, label: type.names.fr };
+  });
 }
 
 /**
@@ -208,6 +247,13 @@ function getTypes(rawTypes, typesList) {
  */
 function getAbilities(rawAbilities, abilitiesList) {
   // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getTypes et getAbilities ».
+   // Pour chaque capacité du Pokémon :
+  return rawAbilities.map((rawAbility) => {
+    // 1. La retrouver dans abilitiesList grâce à son nom anglais.
+    const ability = abilitiesList.find((item) => item.name === rawAbility.ability);
+    // 2. Ne garder que le nom français.
+    return ability.names.fr;
+  });
 }
 
 /**
@@ -238,6 +284,12 @@ function getAbilities(rawAbilities, abilitiesList) {
  */
 function getStats(rawStats) {
   // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getStats ».
+  // Pour chaque statistique : la clé anglaise, le libellé lu dans STAT_LABELS, la valeur.
+  return rawStats.map((rawStat) => ({
+    key: rawStat.stat,
+    label: STAT_LABELS[rawStat.stat],
+    value: rawStat.base_stat,
+  }));
 }
 
 /**
@@ -274,17 +326,18 @@ function getStats(rawStats) {
 function toPokemon(rawPokemon, typesList, abilitiesList) {
   // TODO ★★ À toi de jouer : remplace chaque valeur vide par l'appel d'une de tes fonctions.
   // Pourquoi et indices : page de l'étape 1, section « toPokemon ».
+  // Un champ = un appel à une de tes fonctions, avec le bon morceau de rawPokemon.
   return {
     id: rawPokemon.id,
-    number: '', // TODO formatNumber
-    name: '', // TODO getFrenchName
-    types: [], // TODO getTypes
-    height: '', // TODO formatHeight
-    weight: '', // TODO formatWeight
-    abilities: [], // TODO getAbilities
-    description: '', // TODO getDescription
-    image: '', // TODO getImage
-    stats: [], // TODO getStats
+    number: formatNumber(rawPokemon.id),
+    name: getFrenchName(rawPokemon.names),
+    types: getTypes(rawPokemon.types, typesList),
+    height: formatHeight(rawPokemon.height),
+    weight: formatWeight(rawPokemon.weight),
+    abilities: getAbilities(rawPokemon.abilities, abilitiesList),
+    description: getDescription(rawPokemon.flavor_text_entries),
+    image: getImage(rawPokemon.sprites),
+    stats: getStats(rawPokemon.stats),
   };
 }
 
