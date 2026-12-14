@@ -39,8 +39,8 @@ const STAT_LABELS = {
  * @returns {string}
  */
 function formatNumber(id) {
-  // 1. Transformer le nombre en texte.
-  // 2. Ajouter des zéros à gauche jusqu'à avoir 3 caractères.
+  //Transformer le nombre en texte.
+  //Ajouter des zéros à gauche jusqu'à avoir 3 caractères.
   return String(id).padStart(3, '0');
 }
 
@@ -64,9 +64,9 @@ function formatNumber(id) {
  * @returns {string}
  */
 function getFrenchName(names) {
-  // 1. Chercher dans le tableau l'élément dont la langue est "fr".
+  //Chercher dans le tableau l'élément dont la langue est "fr".
   const french = names.find((entry) => entry.language === 'fr');
-  // 2. S'il existe, renvoyer son nom, sinon "".
+  //S'il existe, renvoyer son nom, sinon "".
   return french ? french.name : '';
 }
 
@@ -113,11 +113,11 @@ function getImage(sprites) {
  * @returns {string}
  */
 function formatHeight(decimeters) {
-  // 1. Convertir en mètres : diviser par 10.
+  //Convertir en mètres : diviser par 10.
   const meters = decimeters / 10;
-  // 2. Écrire à la française (virgule) avec toujours un chiffre après la virgule.
+  //Écrire à la française (virgule) avec toujours un chiffre après la virgule.
   const text = meters.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  // 3. Ajouter l'unité.
+  //Ajouter l'unité.
   return `${text} m`;
 }
 
@@ -136,11 +136,11 @@ function formatHeight(decimeters) {
  * @returns {string}
  */
 function formatWeight(hectograms) {
-  // 1. Convertir en kilos : diviser par 10.
+  //Convertir en kilos : diviser par 10.
   const kilos = hectograms / 10;
-  // 2. Écrire à la française avec toujours un chiffre après la virgule.
+  //Écrire à la française avec toujours un chiffre après la virgule.
   const text = kilos.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  // 3. Ajouter l'unité.
+  //Ajouter l'unité.
   return `${text} kg`;
 }
 
@@ -169,15 +169,15 @@ function formatWeight(hectograms) {
  * @returns {string}
  */
 function getDescription(descriptions) {
-   // 1. Garder seulement les descriptions en français.
+   //Garder seulement les descriptions en français.
   const frenchDescriptions = descriptions.filter((entry) => entry.language === 'fr');
-  // 2. Prendre la dernière (la plus récente).
+  //Prendre la dernière (la plus récente).
   const last = frenchDescriptions[frenchDescriptions.length - 1];
-  // 3. S'il n'y en a aucune, renvoyer "".
+  //S'il n'y en a aucune, renvoyer "".
   if (!last) {
     return '';
   }
-  // 4. Remplacer les \n et \f par une seule espace, puis enlever les espaces au début et à la fin.
+  //Remplacer les \n et \f par une seule espace, puis enlever les espaces au début et à la fin.
   return last.flavor_text.replace(/[\n\f]+/g, ' ').replace(/ {2,}/g, ' ').trim();
 }
 
@@ -205,11 +205,11 @@ function getDescription(descriptions) {
  * @returns {{key: string, label: string}[]}
  */
 function getTypes(rawTypes, typesList) {
-  // Pour chaque type du Pokémon :
+  //Pour chaque type du Pokémon :
   return rawTypes.map((rawType) => {
-    // 1. Retrouver ce type dans typesList grâce à son nom anglais.
+    //Retrouver ce type dans typesList grâce à son nom anglais.
     const type = typesList.find((item) => item.name === rawType.type);
-    // 2. Renvoyer la clé anglaise et le libellé français.
+    //Renvoyer la clé anglaise et le libellé français.
     return { key: rawType.type, label: type.names.fr };
   });
 }
@@ -239,11 +239,11 @@ function getTypes(rawTypes, typesList) {
  * @returns {string[]}
  */
 function getAbilities(rawAbilities, abilitiesList) {
-   // Pour chaque capacité du Pokémon :
+   //Pour chaque capacité du Pokémon :
   return rawAbilities.map((rawAbility) => {
-    // 1. La retrouver dans abilitiesList grâce à son nom anglais.
+    //La retrouver dans abilitiesList grâce à son nom anglais.
     const ability = abilitiesList.find((item) => item.name === rawAbility.ability);
-    // 2. Ne garder que le nom français.
+    //Ne garder que le nom français.
     return ability.names.fr;
   });
 }
@@ -275,7 +275,7 @@ function getAbilities(rawAbilities, abilitiesList) {
  * @returns {{key: string, label: string, value: number}[]}
  */
 function getStats(rawStats) {
-  // Pour chaque statistique : la clé anglaise, le libellé lu dans STAT_LABELS, la valeur.
+  //Pour chaque statistique : la clé anglaise, le libellé lu dans STAT_LABELS, la valeur.
   return rawStats.map((rawStat) => ({
     key: rawStat.stat,
     label: STAT_LABELS[rawStat.stat],
@@ -354,13 +354,13 @@ function toPokemon(rawPokemon, typesList, abilitiesList) {
  * @returns {Promise<any>}
  */
 async function fetchJson(fileName) {
-  // 1. Télécharger le fichier : l'adresse complète, c'est DATA_URL + le nom du fichier.
+  //Télécharger le fichier : l'adresse complète, c'est DATA_URL + le nom du fichier.
   const response = await fetch(DATA_URL + fileName);
-  // 2. Si le serveur répond une erreur (404, 500…), lancer une erreur claire.
+  //Si le serveur répond une erreur (404, 500…), lancer une erreur claire.
   if (!response.ok) {
     throw new Error(`Impossible de charger ${fileName} (erreur ${response.status})`);
   }
-  // 3. Convertir le JSON et le renvoyer.
+  //Convertir le JSON et le renvoyer.
   return await response.json();
 }
 
@@ -383,11 +383,11 @@ async function fetchJson(fileName) {
  * @returns {Promise<Pokemon[]>}
  */
 async function loadPokedex() {
-  // 1. Charger les trois fichiers.
+  //Charger les trois fichiers.
   const rawPokemons = await fetchJson('pokemons.json');
   const typesList = await fetchJson('types.json');
   const abilitiesList = await fetchJson('abilities.json');
-  // 2. Transformer chaque Pokémon brut en Pokémon propre.
+  //Transformer chaque Pokémon brut en Pokémon propre.
   return rawPokemons.map((rawPokemon) => toPokemon(rawPokemon, typesList, abilitiesList));
 }
 
