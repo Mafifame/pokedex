@@ -383,7 +383,6 @@ async function fetchJson(fileName) {
  * @returns {Promise<Pokemon[]>}
  */
 async function loadPokedex() {
-  return [];
   // 1. Charger les trois fichiers.
   const rawPokemons = await fetchJson('pokemons.json');
   const typesList = await fetchJson('types.json');
