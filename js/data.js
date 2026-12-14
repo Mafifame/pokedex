@@ -39,7 +39,6 @@ const STAT_LABELS = {
  * @returns {string}
  */
 function formatNumber(id) {
-  // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatNumber ».
   // 1. Transformer le nombre en texte.
   // 2. Ajouter des zéros à gauche jusqu'à avoir 3 caractères.
   return String(id).padStart(3, '0');
@@ -65,7 +64,6 @@ function formatNumber(id) {
  * @returns {string}
  */
 function getFrenchName(names) {
-  // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getFrenchName ».
   // 1. Chercher dans le tableau l'élément dont la langue est "fr".
   const french = names.find((entry) => entry.language === 'fr');
   // 2. S'il existe, renvoyer son nom, sinon "".
@@ -94,7 +92,6 @@ function getFrenchName(names) {
  * @returns {string}
  */
 function getImage(sprites) {
-  // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getImage ».
   // Suivre le chemin : other → "official-artwork" (crochets à cause du tiret) → front_default.
   return sprites.other['official-artwork'].front_default;
 }
@@ -116,7 +113,6 @@ function getImage(sprites) {
  * @returns {string}
  */
 function formatHeight(decimeters) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatHeight et formatWeight ».
   // 1. Convertir en mètres : diviser par 10.
   const meters = decimeters / 10;
   // 2. Écrire à la française (virgule) avec toujours un chiffre après la virgule.
@@ -140,7 +136,6 @@ function formatHeight(decimeters) {
  * @returns {string}
  */
 function formatWeight(hectograms) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatHeight et formatWeight ».
   // 1. Convertir en kilos : diviser par 10.
   const kilos = hectograms / 10;
   // 2. Écrire à la française avec toujours un chiffre après la virgule.
@@ -174,7 +169,6 @@ function formatWeight(hectograms) {
  * @returns {string}
  */
 function getDescription(descriptions) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getDescription ».
    // 1. Garder seulement les descriptions en français.
   const frenchDescriptions = descriptions.filter((entry) => entry.language === 'fr');
   // 2. Prendre la dernière (la plus récente).
@@ -211,7 +205,6 @@ function getDescription(descriptions) {
  * @returns {{key: string, label: string}[]}
  */
 function getTypes(rawTypes, typesList) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getTypes et getAbilities ».
   // Pour chaque type du Pokémon :
   return rawTypes.map((rawType) => {
     // 1. Retrouver ce type dans typesList grâce à son nom anglais.
@@ -246,7 +239,6 @@ function getTypes(rawTypes, typesList) {
  * @returns {string[]}
  */
 function getAbilities(rawAbilities, abilitiesList) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getTypes et getAbilities ».
    // Pour chaque capacité du Pokémon :
   return rawAbilities.map((rawAbility) => {
     // 1. La retrouver dans abilitiesList grâce à son nom anglais.
@@ -283,7 +275,6 @@ function getAbilities(rawAbilities, abilitiesList) {
  * @returns {{key: string, label: string, value: number}[]}
  */
 function getStats(rawStats) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getStats ».
   // Pour chaque statistique : la clé anglaise, le libellé lu dans STAT_LABELS, la valeur.
   return rawStats.map((rawStat) => ({
     key: rawStat.stat,
@@ -324,7 +315,6 @@ function getStats(rawStats) {
  * @returns {Pokemon}
  */
 function toPokemon(rawPokemon, typesList, abilitiesList) {
-  // TODO ★★ À toi de jouer : remplace chaque valeur vide par l'appel d'une de tes fonctions.
   // Pourquoi et indices : page de l'étape 1, section « toPokemon ».
   // Un champ = un appel à une de tes fonctions, avec le bon morceau de rawPokemon.
   return {
@@ -364,7 +354,6 @@ function toPokemon(rawPokemon, typesList, abilitiesList) {
  * @returns {Promise<any>}
  */
 async function fetchJson(fileName) {
-  // TODO ★★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « fetchJson ».
   // 1. Télécharger le fichier : l'adresse complète, c'est DATA_URL + le nom du fichier.
   const response = await fetch(DATA_URL + fileName);
   // 2. Si le serveur répond une erreur (404, 500…), lancer une erreur claire.
@@ -394,7 +383,6 @@ async function fetchJson(fileName) {
  * @returns {Promise<Pokemon[]>}
  */
 async function loadPokedex() {
-  // TODO ★★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « loadPokedex ».
   return [];
   // 1. Charger les trois fichiers.
   const rawPokemons = await fetchJson('pokemons.json');
