@@ -365,6 +365,14 @@ function toPokemon(rawPokemon, typesList, abilitiesList) {
  */
 async function fetchJson(fileName) {
   // TODO ★★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « fetchJson ».
+  // 1. Télécharger le fichier : l'adresse complète, c'est DATA_URL + le nom du fichier.
+  const response = await fetch(DATA_URL + fileName);
+  // 2. Si le serveur répond une erreur (404, 500…), lancer une erreur claire.
+  if (!response.ok) {
+    throw new Error(`Impossible de charger ${fileName} (erreur ${response.status})`);
+  }
+  // 3. Convertir le JSON et le renvoyer.
+  return await response.json();
 }
 
 /**
@@ -388,6 +396,12 @@ async function fetchJson(fileName) {
 async function loadPokedex() {
   // TODO ★★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « loadPokedex ».
   return [];
+  // 1. Charger les trois fichiers.
+  const rawPokemons = await fetchJson('pokemons.json');
+  const typesList = await fetchJson('types.json');
+  const abilitiesList = await fetchJson('abilities.json');
+  // 2. Transformer chaque Pokémon brut en Pokémon propre.
+  return rawPokemons.map((rawPokemon) => toPokemon(rawPokemon, typesList, abilitiesList));
 }
 
 /**
