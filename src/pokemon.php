@@ -141,6 +141,17 @@ function findTypesById(PDO $db): array
  */
 function findPokemon(PDO $db, int $id): ?array
 {
-    // TODO 4 ★★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 5, section « TODO 4 ».
+    //Requête préparée : l'id n'est jamais écrit dans le texte du SQL (protection contre l'injection SQL).
+    $statement = $db->prepare('SELECT * FROM pokemon WHERE id = :id');
+    $statement->execute(['id' => $id]);
+    $row = $statement->fetch();
+
+    //Aucun Pokémon avec cet id : null.
+    if ($row === false) {
+        return null;
+    }
+
+    //Le Pokémon propre, avec ses types et ses capacités.
+    return toPokemon($row, findTypesById($db)[$id] ?? [], findAbilitiesById($db)[$id] ?? []);
     return null;
 }
