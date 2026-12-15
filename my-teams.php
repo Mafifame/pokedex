@@ -6,10 +6,13 @@ require __DIR__ . '/src/db.php';
 
 $pageTitle = 'Mes équipes';
 
-// TODO 3 ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 7, section « TODO 3 ».
-//   Une requête qui donne une ligne par membre d'équipe, l'équipe la plus récente en premier, les membres dans leur ordre,
-//   avec ces colonnes : id, name, created_at (de l'équipe), pokemon_id et pokemon_name.
-$sql = 'SELECT 1 LIMIT 0';
+// Une ligne par membre d'équipe : l'équipe (team), ses membres (team_member) et leur nom (pokemon).
+// L'équipe la plus récente en premier, puis les membres dans leur ordre.
+$sql = 'SELECT t.id, t.name, t.created_at, tm.pokemon_id, p.name AS pokemon_name
+        FROM team t
+        JOIN team_member tm ON tm.team_id = t.id
+        JOIN pokemon p ON p.id = tm.pokemon_id
+        ORDER BY t.created_at DESC, t.id DESC, tm.position';
 
 // Fourni : une ligne par membre, regroupées par équipe.
 $teams = [];
@@ -36,7 +39,7 @@ require __DIR__ . '/partials/header.php';
 <ul class="saved-teams">
   <?php foreach ($teams as $teamId => $team): ?>
     <li class="saved-team">
-      <h2 class="saved-team-name"><?= $team['name'] /* TODO 4 ★★ À toi de jouer : échappe ce nom, il a été tapé par un utilisateur. Pourquoi, découpage et indices : page de l'étape 7, section « TODO 4 ». */ ?></h2>
+      <h2 class="saved-team-name"><?= htmlspecialchars($team['name']) /* le nom a été tapé par un utilisateur : on l'échappe (protection XSS) */ ?></h2>
       <p class="saved-team-date">Enregistrée le <?= date('d/m/Y à H:i', strtotime($team['created_at'])) ?></p>
       <ul class="saved-team-members">
         <?php foreach ($team['members'] as $member): ?>
