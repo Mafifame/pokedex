@@ -1,8 +1,7 @@
-# Steps 8 and 9: the containers of the Pokédex, described once.
-# Levels: ★ easy, ★★ medium. Instructions: step 8 and step 9 pages, section given in each TODO.
+# Les conteneurs du Pokédex, décrits une seule fois (étapes 8 et 9).
 
 services:
-    # La base de données MariaDB (étape 8).
+  # La base de données MariaDB (étape 8).
   db:
     image: mariadb:11.4                      # l'image à utiliser
     environment:
@@ -12,9 +11,22 @@ services:
     volumes:
       - db-data:/var/lib/mysql               # les données, gardées dans un volume
       - ./database:/docker-entrypoint-initdb.d:ro   # pokedex.sql importé tout seul au premier démarrage
+    healthcheck:                             # vérifie toutes les 5 s que la base est prête
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
 
-  # TODO ★ step 9 « L'application en compose » : a service app, built from the Dockerfile,
-  #   on the port 8080, with the settings of the database (DB_HOST, DB_PASSWORD).
+  # L'application PHP + Apache (étape 9).
+  app:
+    build: .                                 # l'image est fabriquée à partir du Dockerfile
+    ports:
+      - "8080:80"                            # port 8080 du PC -> port 80 d'Apache dans le conteneur
+    environment:
+      DB_HOST: db                            # la base s'appelle par le nom de son service
+      DB_PASSWORD: pokedex                   # le même mot de passe que MARIADB_ROOT_PASSWORD
+    depends_on:
+      db:
+        condition: service_healthy           # l'application démarre quand la base est prête
 
 # Les volumes utilisés par les services.
 volumes:
