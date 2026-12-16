@@ -2,12 +2,20 @@
 # Levels: ★ easy, ★★ medium. Instructions: step 8 and step 9 pages, section given in each TODO.
 
 services:
-  # TODO ★★ step 8 « La base en compose » : a service db, from the image mariadb:11.4,
-  #   with the root password in MARIADB_ROOT_PASSWORD, the port 3307 of your computer
-  #   linked to the port 3306 of the container, a volume for /var/lib/mysql,
-  #   and the folder ./database mounted in /docker-entrypoint-initdb.d.
+    # La base de données MariaDB (étape 8).
+  db:
+    image: mariadb:11.4                      # l'image à utiliser
+    environment:
+      MARIADB_ROOT_PASSWORD: pokedex         # le mot de passe de root
+    ports:
+      - "3307:3306"                          # port 3307 du PC -> port 3306 du conteneur
+    volumes:
+      - db-data:/var/lib/mysql               # les données, gardées dans un volume
+      - ./database:/docker-entrypoint-initdb.d:ro   # pokedex.sql importé tout seul au premier démarrage
 
   # TODO ★ step 9 « L'application en compose » : a service app, built from the Dockerfile,
   #   on the port 8080, with the settings of the database (DB_HOST, DB_PASSWORD).
 
-# TODO ★★ step 8 « La base en compose » : declare the volume here.
+# Les volumes utilisés par les services.
+volumes:
+  db-data:
